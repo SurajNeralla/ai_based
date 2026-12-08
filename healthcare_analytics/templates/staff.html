@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Staff Availability - HealthPredict AI{% endblock %}
+{% block breadcrumb %}Resource Management / Staff Availability{% endblock %}
+{% block page_title %}Staff Availability Overview{% endblock %}
+
+{% block content %}
+<div class="disclaimer-note">
+    <strong>Operational Snapshot:</strong> Displays department-level doctor and nurse counts from the latest synthetic snapshot ({{ latest_date }}). Individual staff names and shift schedules are not included.
+</div>
+
+<div class="cards-grid">
+    <div class="card">
+        <div class="card-label">Total Available Doctors</div>
+        <div class="card-value">{{ total_doctors }}</div>
+        <div class="card-sub">Across {{ departments|length }} departments</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Total Available Nurses</div>
+        <div class="card-value">{{ total_nurses }}</div>
+        <div class="card-sub">Across {{ departments|length }} departments</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Total Daily Arrivals</div>
+        <div class="card-value">{{ total_arrivals }}</div>
+        <div class="card-sub">Snapshot date: {{ latest_date }}</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>Doctors vs Nurses by Department</h3>
+        <div class="chart-wrapper"><canvas id="staffBarChart"></canvas></div>
+    </div>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Department</th>
+                <th>Available Doctors</th>
+                <th>Available Nurses</th>
+                <th>Patient Arrivals</th>
+                <th>Workload Ratio (Arrivals / Staff)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in departments %}
+            <tr>
+                <td><strong>{{ d.department }}</strong></td>
+                <td>{{ d.doctors }}</td>
+                <td>{{ d.nurses }}</td>
+                <td>{{ d.arrivals }}</td>
+                <td>{{ d.workload_ratio }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const depts = {{ departments | tojson }};
+    renderBarChart("staffBarChart", depts.map(d => d.department), [
+        { label: "Doctors", data: depts.map(d => d.doctors), backgroundColor: "#0F172A" },
+        { label: "Nurses", data: depts.map(d => d.nurses), backgroundColor: "#0D9488" }
+    ]);
+</script>
+{% endblock %}

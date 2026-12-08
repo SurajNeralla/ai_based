@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Demand Prediction - Healthcare Resource Analytics{% endblock %}
+{% block page_title %}AI-Based Patient Demand Prediction{% endblock %}
+
+{% block content %}
+<div class="disclaimer-note">
+    <strong>Baseline Model Notice:</strong> This module uses a Scikit-learn Linear Regression baseline trained chronologically (80% train / 20% test). Metrics reflect actual test-set execution and are not clinically validated.
+</div>
+
+<div class="cards-grid">
+    <div class="card">
+        <div class="card-label">Next-Day Forecast ({{ artifact.next_day_date }})</div>
+        <div class="card-value">{{ artifact.next_day_prediction }}</div>
+        <div class="card-sub">Predicted hospital-wide arrivals</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Linear Regression MAE</div>
+        <div class="card-value">{{ artifact.metrics.mae }}</div>
+        <div class="card-sub">Baseline MAE: {{ artifact.metrics.baseline_mae }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Linear Regression RMSE</div>
+        <div class="card-value">{{ artifact.metrics.rmse }}</div>
+        <div class="card-sub">Baseline RMSE: {{ artifact.metrics.baseline_rmse }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">R-Squared Score</div>
+        <div class="card-value">{{ artifact.metrics.r2 }}</div>
+        <div class="card-sub">Baseline R&sup2;: {{ artifact.metrics.baseline_r2 }}</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>Actual vs Predicted Patient Arrivals (Test Set)</h3>
+        <div class="chart-wrapper"><canvas id="predictionChart"></canvas></div>
+    </div>
+</div>
+
+<h3 class="section-title">Run Custom Demand Forecast</h3>
+<form method="POST" action="{{ url_for('prediction') }}" class="filter-bar">
+    <div class="form-group">
+        <label for="day_of_week">Day of Week (0=Mon, 6=Sun)</label>
+        <input type="number" id="day_of_week" name="day_of_week" min="0" max="6" value="0" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label for="month">Month (1-12)</label>
+        <input type="number" id="month" name="month" min="1" max="12" value="1" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label for="prev_day_arrivals">Previous Day Arrivals</label>
+        <input type="number" id="prev_day_arrivals" name="prev_day_arrivals" min="0" step="1" value="160" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label for="prev_7day_avg_arrivals">Previous 7-Day Avg Arrivals</label>
+        <input type="number" id="prev_7day_avg_arrivals" name="prev_7day_avg_arrivals" min="0" step="0.1" value="155" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Predict Demand</button>
+</form>
+
+{% if recent_predictions %}
+<h3 class="section-title">Recent Saved Predictions</h3>
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Target Date</th>
+                <th>Predicted Arrivals</th>
+                <th>Model</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in recent_predictions %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.prediction_date }}</td>
+                <td>{{ p.predicted_patient_arrivals }}</td>
+                <td>{{ p.model_name }}</td>
+                <td>{{ p.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const comp = {{ artifact.test_comparison | tojson }};
+    renderLineChart("predictionChart", comp.map(c => c.date), [
+        { label: "Actual Arrivals", data: comp.map(c => c.actual), borderColor: "#0f2942", tension: 0.2 },
+        { label: "Linear Regression", data: comp.map(c => c.predicted), borderColor: "#0d9488", tension: 0.2 },
+        { label: "Previous-Day Baseline", data: comp.map(c => c.baseline), borderColor: "#94a3b8", borderDash: [4, 4], tension: 0.2 }
+    ]);
+</script>
+{% endblock %}

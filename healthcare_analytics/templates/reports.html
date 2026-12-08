@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Analytics - Healthcare Resource Analytics{% endblock %}
+{% block page_title %}Reports and Analytics{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('reports') }}" class="filter-bar">
+    <div class="form-group">
+        <label for="start_date">Start Date</label>
+        <input type="date" id="start_date" name="start_date" value="{{ start_date }}" min="{{ min_date }}" max="{{ max_date }}" class="form-control">
+    </div>
+    <div class="form-group">
+        <label for="end_date">End Date</label>
+        <input type="date" id="end_date" name="end_date" value="{{ end_date }}" min="{{ min_date }}" max="{{ max_date }}" class="form-control">
+    </div>
+    <div class="form-group">
+        <label for="department">Department</label>
+        <select id="department" name="department" class="form-control">
+            <option value="">All Departments</option>
+            {% for dept in all_departments %}
+                <option value="{{ dept }}" {% if selected_dept == dept %}selected{% endif %}>{{ dept }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter Reports</button>
+    <a href="{{ url_for('download_report_csv', start_date=start_date, end_date=end_date, department=selected_dept) }}" class="btn btn-secondary">Download CSV</a>
+</form>
+
+<div class="cards-grid">
+    <div class="card">
+        <div class="card-label">Filtered Records</div>
+        <div class="card-value">{{ stats.record_count }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Total Patient Arrivals</div>
+        <div class="card-value">{{ "{:,}".format(stats.total_arrivals) }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Average Bed Occupancy</div>
+        <div class="card-value">{{ stats.avg_occupancy }}%</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>Daily Patient Arrival Trends</h3>
+        <div class="chart-wrapper"><canvas id="reportDailyChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+        <h3>Weekly Patient Arrival Trends</h3>
+        <div class="chart-wrapper"><canvas id="reportWeeklyChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+        <h3>Department-Wise Patient Distribution</h3>
+        <div class="chart-wrapper"><canvas id="reportDeptChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+        <h3>Historical vs Predicted Patient Demand</h3>
+        <div class="chart-wrapper"><canvas id="reportPredChart"></canvas></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const rc = {{ report_charts | tojson }};
+    renderLineChart("reportDailyChart", rc.daily_dates, [{
+        label: "Daily Arrivals",
+        data: rc.daily_arrivals,
+        borderColor: "#0d9488",
+        tension: 0.2
+    }]);
+    renderBarChart("reportWeeklyChart", rc.weekly_labels, [{
+        label: "Weekly Arrivals",
+        data: rc.weekly_arrivals,
+        backgroundColor: "#0f2942"
+    }]);
+    renderBarChart("reportDeptChart", rc.dept_labels, [{
+        label: "Arrivals by Department",
+        data: rc.dept_arrivals,
+        backgroundColor: "#14b8a6"
+    }]);
+    renderLineChart("reportPredChart", rc.pred_dates, [
+        { label: "Actual", data: rc.pred_actual, borderColor: "#0f2942", tension: 0.2 },
+        { label: "Predicted", data: rc.pred_values, borderColor: "#0d9488", borderDash: [5, 5], tension: 0.2 }
+    ]);
+</script>
+{% endblock %}

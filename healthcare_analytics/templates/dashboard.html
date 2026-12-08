@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - HealthPredict AI{% endblock %}
+{% block breadcrumb %}Overview / Dashboard{% endblock %}
+{% block page_title %}Executive Healthcare Dashboard{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div>
+        <h1 id="dynamic-greeting">Good Morning, Administrator</h1>
+        <p>Monitor healthcare demand, resource utilization and predictive insights from one centralized platform.</p>
+    </div>
+    <span class="status-badge status-{{ cards.status.color }}">
+        <i data-lucide="shield-alert" size="14"></i>
+        System Status: {{ cards.status.label }} ({{ cards.occupancy_pct }}%)
+    </span>
+</div>
+
+<div class="cards-grid">
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Total Patient Arrivals</span>
+            <div class="card-icon"><i data-lucide="users" size="18"></i></div>
+        </div>
+        <div class="card-value">{{ "{:,}".format(cards.total_arrivals) }}</div>
+        <div class="card-sub">365-day cumulative arrivals</div>
+    </div>
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Predicted Patient Demand</span>
+            <div class="card-icon"><i data-lucide="trending-up" size="18"></i></div>
+        </div>
+        <div class="card-value">{{ cards.predicted_next_day }}</div>
+        <div class="card-sub">Forecast for {{ cards.next_day_date }}</div>
+    </div>
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Total Hospital Beds</span>
+            <div class="card-icon"><i data-lucide="bed-double" size="18"></i></div>
+        </div>
+        <div class="card-value">{{ cards.total_beds }}</div>
+        <div class="card-sub">Snapshot: {{ cards.latest_date }}</div>
+    </div>
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Available Beds</span>
+            <div class="card-icon"><i data-lucide="check-circle-2" size="18"></i></div>
+        </div>
+        <div class="card-value">{{ cards.available_beds }}</div>
+        <div class="card-sub">Ready for admission</div>
+    </div>
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Bed Occupancy Rate</span>
+            <div class="card-icon"><i data-lucide="percent" size="18"></i></div>
+        </div>
+        <div class="card-value">{{ cards.occupancy_pct }}%</div>
+        <div class="card-sub">{{ cards.occupied_beds }} occupied beds</div>
+    </div>
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Available Doctors</span>
+            <div class="card-icon"><i data-lucide="stethoscope" size="18"></i></div>
+        </div>
+        <div class="card-value">{{ cards.available_doctors }}</div>
+        <div class="card-sub">On-duty snapshot</div>
+    </div>
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Available Nurses</span>
+            <div class="card-icon"><i data-lucide="heart-pulse" size="18"></i></div>
+        </div>
+        <div class="card-value">{{ cards.available_nurses }}</div>
+        <div class="card-sub">On-duty snapshot</div>
+    </div>
+    <div class="card">
+        <div class="card-top">
+            <span class="card-label">Emergency Cases</span>
+            <div class="card-icon"><i data-lucide="siren" size="18"></i></div>
+        </div>
+        <div class="card-value">{{ cards.emergency_cases }}</div>
+        <div class="card-sub">Latest daily snapshot</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>Patient Demand Forecast (Actual vs Predicted)</h3>
+        <div class="chart-wrapper"><canvas id="histVsPredChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+        <h3>Bed Occupancy Overview ({{ cards.occupancy_pct }}% Occupied)</h3>
+        <div class="chart-wrapper"><canvas id="bedOccupancyChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+        <h3>Department Analytics (Total Arrivals)</h3>
+        <div class="chart-wrapper"><canvas id="deptDistributionChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+        <h3>Daily Patient Arrivals (Last 30 Days)</h3>
+        <div class="chart-wrapper"><canvas id="dailyArrivalsChart"></canvas></div>
+    </div>
+</div>
+
+<h3 class="section-title">Resource Overview by Department</h3>
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Department</th>
+                <th>Total Beds</th>
+                <th>Occupied</th>
+                <th>Available</th>
+                <th>Doctors</th>
+                <th>Nurses</th>
+                <th>Utilization</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in dept_overview %}
+            <tr>
+                <td><strong>{{ d.department }}</strong></td>
+                <td>{{ d.total_beds }}</td>
+                <td>{{ d.occupied_beds }}</td>
+                <td>{{ d.available_beds }}</td>
+                <td>{{ d.doctors }}</td>
+                <td>{{ d.nurses }}</td>
+                <td style="min-width:140px;">
+                    {{ d.occupancy_pct }}%
+                    <div class="progress-track">
+                        <div class="progress-fill fill-{{ d.status.color }}" style="width: {{ d.occupancy_pct }}%;"></div>
+                    </div>
+                </td>
+                <td><span class="status-badge status-{{ d.status.color }}">{{ d.status.label }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h3 class="section-title">Calculated Operational Insights</h3>
+<div class="cards-grid">
+    {% for insight in insights %}
+    <div class="card">
+        <div class="card-label">{{ insight.title }}</div>
+        <div class="card-sub" style="font-size:0.88rem; color:var(--text-primary); margin-top:0.5rem;">{{ insight.detail }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const chartData = {{ chart_data | tojson }};
+
+    renderLineChart("histVsPredChart", chartData.pred_dates, [
+        { label: "Actual Arrivals", data: chartData.pred_actual, borderColor: "#2563EB", tension: 0.25 },
+        { label: "Predicted Arrivals", data: chartData.pred_values, borderColor: "#0D9488", borderDash: [5, 5], tension: 0.25 }
+    ]);
+
+    renderDoughnutChart(
+        "bedOccupancyChart",
+        ["Occupied Beds", "Available Beds"],
+        [chartData.occupied_beds, chartData.available_beds],
+        ["#0F172A", "#0D9488"]
+    );
+
+    renderHorizontalBarChart("deptDistributionChart", chartData.dept_labels, [{
+        label: "Total Patient Arrivals",
+        data: chartData.dept_arrivals,
+        backgroundColor: "#0D9488"
+    }]);
+
+    renderLineChart("dailyArrivalsChart", chartData.daily_dates, [{
+        label: "Daily Arrivals",
+        data: chartData.daily_arrivals,
+        borderColor: "#2563EB",
+        backgroundColor: "rgba(37, 99, 235, 0.08)",
+        fill: true,
+        tension: 0.25
+    }]);
+</script>
+{% endblock %}

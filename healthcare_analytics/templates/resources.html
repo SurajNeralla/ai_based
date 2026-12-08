@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Resource Management - Healthcare Resource Analytics{% endblock %}
+{% block page_title %}Healthcare Resource Management{% endblock %}
+
+{% block content %}
+<div class="disclaimer-note">
+    <strong>Illustrative Thresholds:</strong> Occupancy thresholds (&lt;70% Normal, 70%–&lt;90% Moderate, &ge;90% High) are demonstration values for operational planning support only, not medically validated standards.
+</div>
+
+<div class="cards-grid">
+    <div class="card">
+        <div class="card-label">Total Beds</div>
+        <div class="card-value">{{ total_beds }}</div>
+        <div class="card-sub">Snapshot date: {{ latest_date }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Occupied Beds</div>
+        <div class="card-value">{{ occupied_beds }}</div>
+        <div class="card-sub">Occupancy: {{ overall_pct }}%</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Available Beds</div>
+        <div class="card-value">{{ available_beds }}</div>
+        <div class="card-sub">
+            <span class="status-badge status-{{ overall_status.color }}">{{ overall_status.label }}</span>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-label">Available Staff</div>
+        <div class="card-value">{{ total_doctors }} / {{ total_nurses }}</div>
+        <div class="card-sub">Doctors / Nurses on duty</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Predicted Next-Day Demand</div>
+        <div class="card-value">{{ predicted_demand }}</div>
+        <div class="card-sub">{{ overall_status.message }}</div>
+    </div>
+</div>
+
+<h3 class="section-title">Department-Wise Resource Utilization</h3>
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Department</th>
+                <th>Total Beds</th>
+                <th>Occupied Beds</th>
+                <th>Available Beds</th>
+                <th>Occupancy %</th>
+                <th>Doctors</th>
+                <th>Nurses</th>
+                <th>Status</th>
+                <th>Planning Guidance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in departments %}
+            <tr>
+                <td><strong>{{ d.department }}</strong></td>
+                <td>{{ d.total_beds }}</td>
+                <td>{{ d.occupied_beds }}</td>
+                <td>{{ d.available_beds }}</td>
+                <td>{{ d.occupancy_pct }}%</td>
+                <td>{{ d.doctors }}</td>
+                <td>{{ d.nurses }}</td>
+                <td><span class="status-badge status-{{ d.status.color }}">{{ d.status.label }}</span></td>
+                <td>{{ d.status.message }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

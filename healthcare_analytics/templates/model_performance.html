@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Model Performance - HealthPredict AI{% endblock %}
+{% block breadcrumb %}Predictive Analytics / Model Performance{% endblock %}
+{% block page_title %}Machine Learning Model Performance{% endblock %}
+
+{% block content %}
+<div class="disclaimer-note">
+    <strong>Baseline Evaluation:</strong> All metrics are computed from actual chronological 80/20 test-set execution using Scikit-learn Linear Regression. No metrics are fabricated.
+</div>
+
+<div class="cards-grid">
+    <div class="card">
+        <div class="card-label">Mean Absolute Error (MAE)</div>
+        <div class="card-value">{{ artifact.metrics.mae }}</div>
+        <div class="card-sub">Baseline MAE: {{ artifact.metrics.baseline_mae }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Root Mean Squared Error (RMSE)</div>
+        <div class="card-value">{{ artifact.metrics.rmse }}</div>
+        <div class="card-sub">Baseline RMSE: {{ artifact.metrics.baseline_rmse }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">R-Squared Score</div>
+        <div class="card-value">{{ artifact.metrics.r2 }}</div>
+        <div class="card-sub">Baseline R&sup2;: {{ artifact.metrics.baseline_r2 }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Training / Testing Split</div>
+        <div class="card-value">{{ artifact.train_size }} / {{ artifact.test_size }}</div>
+        <div class="card-sub">Chronological 80% / 20% daily records</div>
+    </div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>Actual vs Predicted Patient Arrivals (Test Set)</h3>
+        <div class="chart-wrapper"><canvas id="perfLineChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+        <h3>Train vs Test Dataset Distribution</h3>
+        <div class="chart-wrapper"><canvas id="splitChart"></canvas></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 class="section-title">Model Information</h3>
+    <table>
+        <tbody>
+            <tr><th>Algorithm</th><td>{{ artifact.model_name }}</td></tr>
+            <tr><th>Prediction Target</th><td>Daily hospital-wide patient arrivals</td></tr>
+            <tr><th>Input Features</th><td>{{ artifact.feature_columns | join(', ') }}</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const comp = {{ artifact.test_comparison | tojson }};
+    renderLineChart("perfLineChart", comp.map(c => c.date), [
+        { label: "Actual Arrivals", data: comp.map(c => c.actual), borderColor: "#2563EB", tension: 0.2 },
+        { label: "Predicted Arrivals", data: comp.map(c => c.predicted), borderColor: "#0D9488", borderDash: [5, 5], tension: 0.2 }
+    ]);
+    renderDoughnutChart(
+        "splitChart",
+        ["Training Records (80%)", "Testing Records (20%)"],
+        [{{ artifact.train_size }}, {{ artifact.test_size }}],
+        ["#0F172A", "#0D9488"]
+    );
+</script>
+{% endblock %}

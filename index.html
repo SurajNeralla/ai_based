@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthPredict AI | Healthcare Predictive Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --navy: #0F172A;
+            --blue: #2563EB;
+            --blue-hover: #1D4ED8;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --border: #E2E8F0;
+            --warning-bg: #FFFBEB;
+            --warning-border: #FDE68A;
+            --warning-text: #92400E;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2.5rem 1.25rem;
+        }
+
+        .container {
+            max-width: 1020px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.25rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            margin-bottom: 1.25rem;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            background: #EFF6FF;
+            color: var(--blue);
+            border: 1px solid #BFDBFE;
+            margin-bottom: 0.85rem;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 0.4rem;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.65rem 1.2rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--blue);
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--blue-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-main);
+        }
+
+        .notice {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            border-radius: 12px;
+            padding: 0.95rem 1.15rem;
+            font-size: 0.88rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.4rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        .card h3 {
+            font-size: 1.02rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 0.55rem;
+        }
+
+        .card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        pre {
+            background: #F1F5F9;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            font-size: 0.84rem;
+            overflow-x: auto;
+            color: var(--navy);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin-top: 0.5rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <section class="hero">
+            <span class="badge">MTech Dissertation Prototype &bull; Mid-Semester Review</span>
+            <h1>HealthPredict AI</h1>
+            <p>AI-Driven Predictive Analytics for Healthcare Resource Optimization and Patient Care Management</p>
+            <div class="btn-row">
+                <a href="http://127.0.0.1:5001" class="btn btn-primary">Open Local App (Port 5001)</a>
+                <a href="healthcare_analytics/README.md" class="btn btn-secondary">View Documentation</a>
+            </div>
+        </section>
+
+        <div class="notice">
+            <strong>GitHub Pages Static Overview:</strong> This project is a full-stack Python/Flask + SQLite + Scikit-learn web application. GitHub Pages hosts this static project overview; to run the interactive dashboard, follow the local setup instructions below.
+        </div>
+
+        <section class="grid-3">
+            <div class="card">
+                <h3>Resource &amp; Bed Management</h3>
+                <p>Centralized hospital administration dashboard for monitoring bed occupancy, department capacity, and doctor/nurse availability using synthetic operational data.</p>
+            </div>
+            <div class="card">
+                <h3>AI Demand Prediction</h3>
+                <p>Baseline Scikit-learn Linear Regression model trained chronologically (80/20 split) on 365 days of synthetic hospital arrivals with MAE, RMSE, and R&sup2; evaluation.</p>
+            </div>
+            <div class="card">
+                <h3>Technology Stack</h3>
+                <p>HTML5, CSS3, Vanilla JavaScript, Chart.js, Python Flask, SQLite, Scikit-learn, Pandas, and NumPy.</p>
+            </div>
+        </section>
+
+        <section class="grid-2">
+            <div class="card">
+                <h3>Run Locally</h3>
+                <pre>cd healthcare_analytics
+pip install -r requirements.txt
+python generate_dataset.py
+python train_model.py
+python app.py</pre>
+            </div>
+            <div class="card">
+                <h3>Demonstration Account</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Role</th>
+                            <th>Username</th>
+                            <th>Password</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Hospital Administrator</td>
+                            <td><code>admin</code></td>
+                            <td><code>admin123</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dataset Info - Healthcare Resource Analytics{% endblock %}
+{% block page_title %}Dataset Information &amp; Preprocessing Summary{% endblock %}
+
+{% block content %}
+<div class="disclaimer-note">
+    <strong>Synthetic Dataset Notice:</strong> The dataset (<code>data/healthcare_data.csv</code>) is 100% synthetic operational data generated for academic prototyping. It contains no real patient names, medical records, or personally identifiable information.
+</div>
+
+<div class="cards-grid">
+    <div class="card">
+        <div class="card-label">Total Clean Records</div>
+        <div class="card-value">{{ summary.total_records }}</div>
+        <div class="card-sub">{{ summary.date_start }} to {{ summary.date_end }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Total Data Fields</div>
+        <div class="card-value">{{ summary.total_fields }}</div>
+        <div class="card-sub">Including extracted date features</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Missing / Duplicates Removed</div>
+        <div class="card-value">{{ summary.missing_values_detected }} / {{ summary.duplicates_removed }}</div>
+        <div class="card-sub">Invalid records removed: {{ summary.invalid_records_removed }}</div>
+    </div>
+    <div class="card">
+        <div class="card-label">Avg Bed Occupancy</div>
+        <div class="card-value">{{ summary.avg_bed_occupancy_pct }}%</div>
+        <div class="card-sub">Avg arrivals/dept/day: {{ summary.avg_daily_arrivals_per_dept }}</div>
+    </div>
+</div>
+
+<h3 class="section-title">Sample Preprocessed Records (First 15 Rows)</h3>
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Record ID</th>
+                <th>Date</th>
+                <th>Department</th>
+                <th>Arrivals</th>
+                <th>Discharges</th>
+                <th>Total Beds</th>
+                <th>Occupied</th>
+                <th>Available</th>
+                <th>Occupancy %</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in sample_rows %}
+            <tr>
+                <td>{{ row['Record ID'] }}</td>
+                <td>{{ row['Date'].strftime('%Y-%m-%d') }}</td>
+                <td>{{ row['Department'] }}</td>
+                <td>{{ row['Patient arrivals'] }}</td>
+                <td>{{ row['Patient discharges'] }}</td>
+                <td>{{ row['Total beds'] }}</td>
+                <td>{{ row['Occupied beds'] }}</td>
+                <td>{{ row['Available beds'] }}</td>
+                <td>{{ row['Bed occupancy percentage'] }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
