@@ -5,6 +5,7 @@ AI-Driven Predictive Analytics for Healthcare Resource Optimization and Patient 
 
 import io
 import os
+import shutil
 from functools import wraps
 import joblib
 import pandas as pd
@@ -39,7 +40,13 @@ def create_app(test_config: dict | None = None) -> Flask:
     base_dir = os.path.dirname(os.path.abspath(__file__))
 
     app.config["SECRET_KEY"] = os.environ.get("FLASK_SECRET_KEY", "dev-academic-prototype-secret-key")
-    app.config["DATABASE"] = os.path.join(base_dir, "instance", "healthcare.db")
+    db_path = os.path.join(base_dir, "instance", "healthcare.db")
+    if os.environ.get("VERCEL"):
+        tmp_db = "/tmp/healthcare.db"
+        if not os.path.exists(tmp_db) and os.path.exists(db_path):
+            shutil.copy2(db_path, tmp_db)
+        db_path = tmp_db
+    app.config["DATABASE"] = db_path
     app.config["DATASET_PATH"] = os.path.join(base_dir, "data", "healthcare_data.csv")
     app.config["MODEL_PATH"] = os.path.join(base_dir, "models", "patient_demand_model.pkl")
 
